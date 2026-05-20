@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাইদেরিয়া ফ্রম</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepPurple: '#1A0B2E',
+                        midPurple: '#2D1B4E',
+                        lightPurple: '#4A3B69',
+                        gold: '#D4AF37',
+                        goldHover: '#F3E5AB'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Drag & Drop Styles */
+        .draggable-label {
+            position: absolute;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            will-change: transform;
+        }
+
+        .draggable-label:active {
+            cursor: grabbing;
+        }
+
+        /* Print Styles */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0.5in;
+            }
+
+            body {
+                background-color: white;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .canvas-area {
+                width: 100% !important;
+                height: 100vh !important;
+                /* Force exactly 1 page height */
+                padding: 15px !important;
+                margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center;
+                justify-content: space-between !important;
+                background-color: white !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+                border: 2px solid black !important;
+            }
+
+            .canvas-wrapper {
+                box-shadow: none !important;
+                background: white !important;
+                border: 2px solid #ddd !important;
+                width: 100% !important;
+                flex: 1 !important;
+                /* Grow to fill all available vertical space */
+                height: auto !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                margin: 15px 0 !important;
+                aspect-ratio: auto !important;
+                /* Override landscape ratio to fill portrait page */
+            }
+
+            img#img-front,
+            img#img-back {
+                filter: grayscale(100%) contrast(150%) brightness(90%) drop-shadow(0 0 1px rgba(0, 0, 0, 0.5)) !important;
+                -webkit-filter: grayscale(100%) contrast(150%) brightness(90%) drop-shadow(0 0 1px rgba(0, 0, 0, 0.5)) !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="flex flex-col h-screen">
+
+    <!-- Header / Inputs Area -->
+    <header
+        class="no-print bg-gradient-to-r from-deepPurple via-midPurple to-deepPurple text-white py-3 px-6 shadow-md border-b border-lightPurple z-10 relative">
+        <div class="flex flex-wrap lg:flex-nowrap justify-between gap-2 sm:gap-3" id="inputs-container">
+            <!-- Inputs dynamically injected -->
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside
+            class="no-print w-72 bg-midPurple text-white p-5 overflow-y-auto border-r border-lightPurple flex flex-col gap-6 shadow-xl z-10">
+            <div>
+                <h1 class="text-xl font-bold tracking-wider text-gold flex items-center gap-2 mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5">
+                        </path>
+                    </svg>
+                    সাইদেরিয়া ফ্রম
+                </h1>
+                <h2
+                    class="text-gray-300 font-semibold uppercase tracking-widest text-xs border-b border-lightPurple pb-2">
+                    Select Style</h2>
+            </div>
+
+            <div id="sidebar-styles" class="flex flex-col gap-4 flex-1">
+                <!-- Styles dynamically injected -->
+            </div>
+
+        </aside>
+
+        <!-- Canvas -->
+        <section
+            class="canvas-area flex-1 relative bg-gray-100 p-8 overflow-hidden flex flex-col items-center justify-center">
+
+            <!-- Print Branding Header -->
+            <div
+                class="w-full hidden print:flex justify-between items-center pb-4 mb-4 border-b-[6px] border-black shrink-0">
+                <!-- Left: Logo -->
+                <div class="w-24 h-24 flex items-center justify-start">
+                    <img src="Image/logo.png" alt="Shop Logo" class="max-h-full max-w-full object-contain">
+                </div>
+                <!-- Center: Name & Address -->
+                <div class="flex-1 text-center px-4">
+                    <h1 class="text-4xl font-black uppercase tracking-widest text-black mb-1">AL-DORZY</h1>
+                    <p class="text-sm font-extrabold text-black">Premium Tailoring Shop</p>
+                    <p class="text-sm font-extrabold text-black">Phone: 01XXX-XXXXXX | Dhaka, Bangladesh</p>
+                </div>
+                <!-- Right: QR Code -->
+                <div class="w-24 h-24 flex items-center justify-end">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=AL-DORZY-TAILOR"
+                        alt="QR Code" class="max-h-full max-w-full object-contain">
+                </div>
+            </div>
+
+            <!-- Print Header: Customer Info -->
+            <div id="print-header"
+                class="w-full hidden print:flex flex-col pb-4 mb-2 border-b-[4px] border-black shrink-0">
+                <div class="grid grid-cols-4 gap-y-3 gap-x-4 text-sm">
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Name:</span> <span
+                            id="ph-name" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Phone:</span> <span
+                            id="ph-phone" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Booking:</span> <span
+                            id="ph-booking" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Delivery:</span> <span
+                            id="ph-delivery" class="font-extrabold text-black"></span></div>
+
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Cloth:</span> <span
+                            id="ph-cloth" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Serial:</span> <span
+                            id="ph-serial" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Total Pcs:</span> <span
+                            id="ph-pieces" class="font-extrabold text-black"></span></div>
+                    <div class="whitespace-nowrap"><span class="font-extrabold text-black">Total:</span> <span
+                            id="ph-total" class="font-black text-black text-lg"></span></div>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper relative bg-white shadow-2xl rounded-2xl flex flex-col overflow-hidden border border-gray-200"
+                style="aspect-ratio: 297/210; height: 100%; max-width: 100%; margin: auto;">
+
+                <!-- Single View & Drag Area -->
+                <div
+                    class="w-full flex-1 min-h-0 min-w-0 relative flex flex-row p-2 items-center justify-center gap-4 bg-[#fafafa] print:bg-white drag-container">
+
+                    <!-- Vertical Measurement Indicator Lines -->
+                    <div
+                        class="absolute inset-y-0 left-1/2 -translate-x-1/2 flex flex-row items-center justify-center gap-8 pointer-events-none z-0">
+                        <!-- Main Body Length Line (Tall) -->
+                        <div
+                            class="relative h-[80%] border-l-[3px] border-dotted border-gray-400 print:border-black flex items-center justify-center group opacity-60 print:opacity-100">
+                            <!-- Top & Bottom Ticks -->
+                            <div
+                                class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[3px] bg-gray-500 print:bg-black">
+                            </div>
+                            <div
+                                class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-[3px] bg-gray-500 print:bg-black">
+                            </div>
+                            <!-- Faint Helper Text -->
+                            <span
+                                class="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#fafafa] print:bg-white px-2 text-[10px] font-extrabold text-black uppercase tracking-[0.2em] whitespace-nowrap">Length</span>
+                        </div>
+
+                        <!-- Sleeve Length Line (Shorter) -->
+                        <div
+                            class="relative h-[55%] border-l-[3px] border-dotted border-gray-400 print:border-black flex items-center justify-center group opacity-60 print:opacity-100">
+                            <!-- Top & Bottom Ticks -->
+                            <div
+                                class="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[3px] bg-gray-500 print:bg-black">
+                            </div>
+                            <div
+                                class="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-[3px] bg-gray-500 print:bg-black">
+                            </div>
+                            <!-- Faint Helper Text -->
+                            <span
+                                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#fafafa] print:bg-white px-2 text-[10px] font-extrabold text-black uppercase tracking-[0.2em] whitespace-nowrap">Sleeve</span>
+                        </div>
+                    </div>
+
+                    <img id="img-front" src="" alt="Front Style"
+                        class="h-full w-[45%] flex-shrink-0 object-contain drop-shadow-2xl print:drop-shadow-none transition-all duration-300 opacity-0 pointer-events-none z-10 relative" />
+                    <img id="img-back" src="" alt="Back Style"
+                        class="h-full w-[45%] flex-shrink-0 object-contain drop-shadow-2xl print:drop-shadow-none transition-all duration-300 opacity-0 pointer-events-none z-10 relative" />
+
+                    <!-- Labels Container for absolute positioning -->
+                    <div id="labels-container" class="absolute inset-0 pointer-events-none overflow-hidden z-20">
+                        <!-- Draggable labels injected here -->
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                <div class="w-full bg-white border-t border-gray-200 p-4 shrink-0 flex flex-col z-10"
+                    style="height: 18%; min-height: 80px;">
+                    <label class="text-xs md:text-sm font-extrabold text-black uppercase tracking-widest mb-1">Notes &
+                        Special Instructions</label>
+                    <textarea id="blueprint-notes"
+                        class="w-full flex-1 resize-none font-bold text-black border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold bg-gray-50 print:border-none print:bg-transparent print:p-0"
+                        placeholder="Enter any additional details here..."></textarea>
+                </div>
+            </div>
+
+            <!-- Print Footer: Artisan Copy -->
+            <div id="print-footer"
+                class="w-full hidden print:flex flex-col mt-6 pt-6 border-t-[4px] border-dashed border-black shrink-0">
+                <div class="text-center font-extrabold text-black uppercase tracking-widest text-sm mb-3">✂️ Artisan /
+                    Karigor Copy ✂️</div>
+                <div
+                    class="flex justify-between items-center text-sm font-semibold border-2 border-gray-800 p-4 rounded-lg bg-gray-50">
+                    <div><span
+                            class="text-black font-extrabold uppercase text-[10px] tracking-wider block mb-1">Customer
+                            Name</span> <span id="pf-name" class="text-lg text-black font-extrabold"></span></div>
+                    <div><span class="text-black font-extrabold uppercase text-[10px] tracking-wider block mb-1">Booking
+                            Date</span> <span id="pf-booking" class="text-black font-extrabold"></span></div>
+                    <div><span
+                            class="text-black font-extrabold uppercase text-[10px] tracking-wider block mb-1">Delivery
+                            Date</span> <span id="pf-delivery" class="text-black font-extrabold"></span></div>
+                    <div class="text-right"><span
+                            class="text-black font-extrabold uppercase text-[10px] tracking-wider block mb-1">Serial
+                            No</span> <span id="pf-serial" class="text-2xl font-black text-black tracking-tight"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print / Save action buttons -->
+            <div class="no-print absolute bottom-8 right-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 z-30">
+                <button type="button" id="btn-save-print"
+                    class="bg-deepPurple text-gold border-2 border-gold px-6 py-3.5 rounded-xl font-bold uppercase tracking-wider hover:bg-midPurple transition-all duration-300 shadow-[0_10px_25px_rgba(26,11,46,0.45)] flex items-center justify-center gap-3 hover:-translate-y-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4">
+                        </path>
+                    </svg>
+                    Save &amp; Print
+                </button>
+                <button type="button" id="btn-print-blueprint"
+                    class="bg-gold text-deepPurple px-6 py-3.5 rounded-xl font-bold uppercase tracking-wider hover:bg-goldHover transition-all duration-300 shadow-[0_10px_25px_rgba(212,175,55,0.5)] flex items-center justify-center gap-3 hover:-translate-y-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                        </path>
+                    </svg>
+                    Print Blueprint
+                </button>
+            </div>
+            <div id="blueprint-toast" class="no-print fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl font-semibold text-sm shadow-lg"></div>
+
+            <!-- Placeholder Message -->
+            <div id="empty-state"
+                class="absolute inset-0 flex items-center justify-center bg-gray-100/95 backdrop-blur-md z-40 transition-opacity duration-300">
+                <div class="text-center p-10 bg-white shadow-2xl rounded-2xl border border-gray-200 max-w-md">
+                    <div
+                        class="bg-midPurple/10 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 text-midPurple">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-deepPurple mb-3">No Style Selected</h3>
+                    <p class="text-gray-500">Please select a garment style from the sidebar to begin drafting the
+                        blueprint.</p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // Data Configuration
+        const measurementFields = [
+            'Length', 'Shoulder', 'Chest', 'Stomach', 'Waist', 'Bottom',
+            'Sleeve', 'Sleeve-middle', 'Sleeve-bottom', 'Collar', 'Patti'
+        ];
+
+        const stylesData = [
+            {
+                id: 1,
+                name: "Code",
+                front: "Image/Code froont .png",
+                back: "Image/Code Back.png"
+            },
+            {
+                id: 2,
+                name: "Dagla",
+                front: "Image/Dagla front.png",
+                back: "Image/Dagla  Back.png"
+            },
+            {
+                id: 3,
+                name: "Saideria",
+                front: "Image/Saideria front .png",
+                back: "Image/Saideria Back.png"
+            }
+        ];
+
+        // DOM Elements
+        const inputsContainer = document.getElementById('inputs-container');
+        const labelsContainer = document.getElementById('labels-container');
+        const sidebarStyles = document.getElementById('sidebar-styles');
+        const imgFront = document.getElementById('img-front');
+        const imgBack = document.getElementById('img-back');
+        const emptyState = document.getElementById('empty-state');
+
+        /** Currently selected garment style (set in selectStyle) */
+        let activeStyle = null;
+
+        // Initialization
+        function init() {
+            renderInputs();
+            renderSidebar();
+            setupDragAndDrop();
+            loadCustomerData();
+            bindActionButtons();
+            maybeAutoSaveAndPrint();
+        }
+
+        /** Wire Print Blueprint and Save & Print buttons */
+        function bindActionButtons() {
+            document.getElementById('btn-print-blueprint')?.addEventListener('click', printBlueprint);
+            document.getElementById('btn-save-print')?.addEventListener('click', saveAndPrint);
+        }
+
+        // Load Customer Data from index.html
+        function loadCustomerData() {
+            try {
+                const dataStr = localStorage.getItem('tailorOrderData');
+                if (dataStr) {
+                    const data = JSON.parse(dataStr);
+
+                    // Header Population
+                    if (document.getElementById('ph-serial')) document.getElementById('ph-serial').innerText = data.serialNo;
+                    if (document.getElementById('ph-name')) document.getElementById('ph-name').innerText = data.custName;
+                    if (document.getElementById('ph-phone')) document.getElementById('ph-phone').innerText = data.custPhone;
+                    if (document.getElementById('ph-cloth')) document.getElementById('ph-cloth').innerText = data.clothName;
+                    if (document.getElementById('ph-booking')) document.getElementById('ph-booking').innerText = data.bookingDate;
+                    if (document.getElementById('ph-delivery')) document.getElementById('ph-delivery').innerText = data.deliveryDate;
+                    if (document.getElementById('ph-pieces')) document.getElementById('ph-pieces').innerText = data.totalPieces;
+                    if (document.getElementById('ph-total')) document.getElementById('ph-total').innerText = '⃁ ' + data.grandTotal;
+
+                    // Footer (Artisan Copy) Population
+                    if (document.getElementById('pf-name')) document.getElementById('pf-name').innerText = data.custName;
+                    if (document.getElementById('pf-booking')) document.getElementById('pf-booking').innerText = data.bookingDate;
+                    if (document.getElementById('pf-delivery')) document.getElementById('pf-delivery').innerText = data.deliveryDate;
+                    if (document.getElementById('pf-serial')) document.getElementById('pf-serial').innerText = data.serialNo;
+                }
+            } catch (e) {
+                console.error("Failed to load customer data", e);
+            }
+        }
+
+        // Render Inputs
+        function renderInputs() {
+            measurementFields.forEach((field, index) => {
+                const id = field.toLowerCase().replace('-', '_');
+
+                // Input wrapper
+                const wrapper = document.createElement('div');
+                wrapper.className = "flex flex-col gap-0.5 relative flex-1 min-w-[65px] sm:min-w-[75px]";
+
+                const label = document.createElement('label');
+                label.className = "text-[9px] sm:text-[10px] font-bold text-gold/80 uppercase tracking-widest whitespace-nowrap";
+                label.innerText = field;
+
+                const input = document.createElement('input');
+                input.type = "text";
+                input.id = `input-${id}`;
+                input.placeholder = "0.0";
+                input.className = "bg-deepPurple/50 border border-lightPurple/50 text-white px-2 py-1.5 rounded focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition shadow-inner font-semibold text-[10px] sm:text-xs w-full";
+
+                input.addEventListener('input', (e) => handleInput(field, e.target.value, index));
+
+                // Handle Enter key navigation
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextIndex = index + 1;
+                        if (nextIndex < measurementFields.length) {
+                            const nextId = measurementFields[nextIndex].toLowerCase().replace('-', '_');
+                            const nextInput = document.getElementById(`input-${nextId}`);
+                            if (nextInput) nextInput.focus();
+                        } else {
+                            const notesTextarea = document.querySelector('textarea');
+                            if (notesTextarea) notesTextarea.focus();
+                        }
+                    }
+                });
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                inputsContainer.appendChild(wrapper);
+
+                // Create hidden draggable label for canvas
+                createDraggableLabel(field, index);
+            });
+        }
+
+        // Create Draggable Label
+        function createDraggableLabel(field, index) {
+            const id = field.toLowerCase().replace('-', '_');
+            const el = document.createElement('div');
+            el.id = `label-${id}`;
+            el.className = "draggable-label hidden pointer-events-auto bg-deepPurple/95 backdrop-blur-md text-white border border-gold/50 px-3 py-1.5 rounded-lg shadow-[0_10px_20px_rgba(0,0,0,0.3)] font-black text-base flex items-center justify-center hover:bg-midPurple transition-colors hover:border-gold print:bg-white print:text-black print:border-none print:shadow-none print:px-2 print:py-0.5 print:text-lg";
+            el.innerHTML = `
+                <div class="w-6 h-[2px] bg-white/50 rounded-full mr-2 no-print"></div>
+                <div class="w-8 h-[2px] hidden print:block bg-black mr-2"></div>
+                
+                <span class="value-text leading-none tracking-wider"></span>
+                
+                <div class="w-6 h-[2px] bg-white/50 rounded-full ml-2 no-print"></div>
+                <div class="w-8 h-[2px] hidden print:block bg-black ml-2"></div>
+            `;
+            // Initial stacking position
+            const initXPercent = 20 + (index * 2);
+            const initYPercent = 10 + (index * 3);
+
+            el.dataset.xp = initXPercent;
+            el.dataset.yp = initYPercent;
+            el.style.left = `${initXPercent}%`;
+            el.style.top = `${initYPercent}%`;
+            el.style.transform = `translate(-50%, -50%)`;
+
+            labelsContainer.appendChild(el);
+        }
+
+        // Handle Input Change
+        function handleInput(field, value, index) {
+            const id = field.toLowerCase().replace('-', '_');
+            const labelEl = document.getElementById(`label-${id}`);
+            const valueSpan = labelEl.querySelector('.value-text');
+
+            if (value.trim() !== '') {
+                valueSpan.innerText = value;
+                if (labelEl.classList.contains('hidden')) {
+                    labelEl.classList.remove('hidden');
+
+                    // Simple pop-in animation
+                    labelEl.style.opacity = '0';
+                    labelEl.style.transform = `translate(-50%, -50%) scale(0.8)`;
+                    setTimeout(() => {
+                        labelEl.style.transition = 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease-out';
+                        labelEl.style.opacity = '1';
+                        labelEl.style.transform = `translate(-50%, -50%) scale(1)`;
+
+                        setTimeout(() => {
+                            labelEl.style.transition = '';
+                        }, 200);
+                    }, 10);
+                }
+            } else {
+                labelEl.classList.add('hidden');
+            }
+        }
+
+        // Render Sidebar Styles
+        function renderSidebar() {
+            stylesData.forEach(style => {
+                const btn = document.createElement('button');
+                btn.className = "style-btn w-full bg-deepPurple border-2 border-transparent rounded-xl overflow-hidden flex flex-col text-left hover:border-gold/60 transition focus:outline-none group relative shadow-lg";
+                btn.onclick = () => selectStyle(style.id, btn);
+
+                btn.innerHTML = `
+                    <div class="h-40 w-full relative bg-gray-900 overflow-hidden">
+                        <img src="${style.front}" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105 transform" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-deepPurple via-deepPurple/40 to-transparent"></div>
+                    </div>
+                    <div class="p-4 bg-deepPurple group-hover:bg-midPurple transition z-10 relative">
+                        <span class="text-gold font-bold block truncate text-lg tracking-wide">${style.name}</span>
+                        <span class="text-xs text-gray-400 font-medium mt-1 block">Front & Back Blueprint</span>
+                    </div>
+                    <div class="selection-ring absolute inset-0 border-2 border-gold rounded-xl opacity-0 transition z-20 pointer-events-none"></div>
+                `;
+
+                sidebarStyles.appendChild(btn);
+            });
+        }
+
+        // Select Style
+        function selectStyle(id, btnElement) {
+            const style = stylesData.find(s => s.id === id);
+            if (!style) return;
+
+            activeStyle = style;
+
+            // Update UI
+            document.querySelectorAll('.style-btn .selection-ring').forEach(el => el.classList.remove('opacity-100'));
+            if (btnElement) btnElement.querySelector('.selection-ring').classList.add('opacity-100');
+
+            // Hide empty state gracefully
+            emptyState.style.opacity = '0';
+            setTimeout(() => {
+                emptyState.classList.add('hidden');
+            }, 300);
+
+            // Remove previous scale classes
+            const scaleClasses = ['scale-[0.95]', 'scale-[0.90]', 'scale-100', 'scale-[1.05]', 'scale-[1.10]', 'scale-[1.15]', 'scale-[1.35]', 'print:scale-[0.95]', 'print:scale-[1.00]', 'print:scale-[1.05]', 'print:scale-[1.10]', 'print:scale-100', 'print:scale-[1.25]', 'print:scale-[1.30]', 'print:scale-[1.45]', 'print:scale-[1.60]'];
+            imgFront.classList.remove(...scaleClasses);
+            imgBack.classList.remove(...scaleClasses);
+
+            // Apply new specific scales
+            if (id === 2) {
+                // Dagla (id: 2) -> Smaller on screen, bigger on print
+                imgFront.classList.add('scale-[0.95]', 'print:scale-[1.10]');
+                imgBack.classList.add('scale-[0.95]', 'print:scale-[1.10]');
+            } else if (id === 3) {
+                // Saideria (id: 3) -> Fine at 1.45 print scale
+                imgFront.classList.add('scale-[1.35]', 'print:scale-[1.45]');
+                imgBack.classList.add('scale-[1.35]', 'print:scale-[1.45]');
+            } else {
+                // Code (id: 1) -> Make it even larger on print (60% bigger!)
+                imgFront.classList.add('scale-[1.35]', 'print:scale-[1.60]');
+                imgBack.classList.add('scale-[1.35]', 'print:scale-[1.60]');
+            }
+
+            // Load Images with fade effect
+            imgFront.style.opacity = '0';
+            imgBack.style.opacity = '0';
+
+            setTimeout(() => {
+                imgFront.src = style.front;
+                imgBack.src = style.back;
+
+                imgFront.onload = () => imgFront.style.opacity = '1';
+                imgBack.onload = () => imgBack.style.opacity = '1';
+            }, 150);
+        }
+
+        // Drag and Drop Logic (Vanilla JS) - Percentage Based
+        function setupDragAndDrop() {
+            let activeDragEl = null;
+            let initialX;
+            let initialY;
+
+            const container = document.querySelector('.drag-container');
+
+            container.addEventListener("mousedown", dragStart, false);
+            document.addEventListener("mouseup", dragEnd, false);
+            document.addEventListener("mousemove", drag, false);
+
+            container.addEventListener("touchstart", dragStart, { passive: false });
+            document.addEventListener("touchend", dragEnd, false);
+            document.addEventListener("touchmove", drag, { passive: false });
+
+            function dragStart(e) {
+                const target = e.target.closest('.draggable-label');
+                if (target) {
+                    activeDragEl = target;
+
+                    const containerRect = container.getBoundingClientRect();
+                    const currentX = (parseFloat(activeDragEl.dataset.xp || 0) / 100) * containerRect.width;
+                    const currentY = (parseFloat(activeDragEl.dataset.yp || 0) / 100) * containerRect.height;
+
+                    if (e.type === "touchstart") {
+                        initialX = e.touches[0].clientX - currentX;
+                        initialY = e.touches[0].clientY - currentY;
+                    } else {
+                        initialX = e.clientX - currentX;
+                        initialY = e.clientY - currentY;
+                    }
+
+                    // Bring to front
+                    document.querySelectorAll('.draggable-label').forEach(el => el.style.zIndex = '50');
+                    activeDragEl.style.zIndex = '100';
+                    activeDragEl.classList.add('scale-105', 'shadow-2xl');
+                }
+            }
+
+            function dragEnd(e) {
+                if (activeDragEl) {
+                    activeDragEl.classList.remove('scale-105', 'shadow-2xl');
+                    activeDragEl = null;
+                }
+            }
+
+            function drag(e) {
+                if (activeDragEl) {
+                    e.preventDefault();
+
+                    let clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+                    let clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+
+                    let currentX = clientX - initialX;
+                    let currentY = clientY - initialY;
+
+                    setTranslate(currentX, currentY, activeDragEl);
+                }
+            }
+
+            function setTranslate(xPos, yPos, el) {
+                const containerRect = container.getBoundingClientRect();
+
+                // Constrain within container bounds
+                xPos = Math.max(0, Math.min(xPos, containerRect.width));
+                yPos = Math.max(0, Math.min(yPos, containerRect.height));
+
+                let xPercent = (xPos / containerRect.width) * 100;
+                let yPercent = (yPos / containerRect.height) * 100;
+
+                el.dataset.xp = xPercent;
+                el.dataset.yp = yPercent;
+                el.style.left = `${xPercent}%`;
+                el.style.top = `${yPercent}%`;
+                el.style.transform = `translate(-50%, -50%)`;
+            }
+        }
+
+        // ========= SAVE TO ALL MEASUREMENTS (index.html store) =========
+
+        /** Generate a unique record id compatible with index.html */
+        function generateBlueprintId() {
+            return crypto.randomUUID ? crypto.randomUUID() : 'bp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+        }
+
+        /** Normalize user-entered text (trim + treat placeholder dashes as empty) */
+        function normalizeStr(value) {
+            const text = String(value == null ? '' : value).trim();
+            return (text === '—' || text === '-') ? '' : text;
+        }
+
+        /** Read visible text from a print header/footer element */
+        function getElementText(id) {
+            const el = document.getElementById(id);
+            return el ? normalizeStr(el.textContent) : '';
+        }
+
+        /**
+         * Read customer/order payload from storage.
+         * Checks sessionStorage first (set when leaving Sideria modal), then localStorage.
+         */
+        function getTailorOrderData() {
+            const storages = [sessionStorage, localStorage];
+            for (let i = 0; i < storages.length; i++) {
+                try {
+                    const raw = storages[i].getItem('tailorOrderData');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') return parsed;
+                    }
+                } catch (e) {
+                    console.error('Failed to parse tailorOrderData', e);
+                }
+            }
+            return {};
+        }
+
+        /**
+         * Resolve customer fields from storage + on-screen header/footer.
+         * Fixes false validation when storage is empty but the blueprint header already shows the customer.
+         */
+        function resolveCustomerOrderData() {
+            const order = getTailorOrderData();
+
+            const custName = normalizeStr(
+                order.custName || order.customerName || order.name || getElementText('ph-name') || getElementText('pf-name')
+            );
+            const custPhone = normalizeStr(
+                order.custPhone || order.customerPhone || order.phone || order.mobile || getElementText('ph-phone')
+            );
+
+            const resolved = Object.assign({}, order, {
+                custName: custName,
+                custPhone: custPhone,
+                serialNo: normalizeStr(order.serialNo || getElementText('ph-serial') || getElementText('pf-serial')),
+                bookingDate: normalizeStr(order.bookingDate || getElementText('ph-booking') || getElementText('pf-booking')),
+                deliveryDate: normalizeStr(order.deliveryDate || getElementText('ph-delivery') || getElementText('pf-delivery')),
+                clothName: normalizeStr(order.clothName || getElementText('ph-cloth')),
+                totalPieces: normalizeStr(order.totalPieces || getElementText('ph-pieces')),
+                grandTotal: (function () {
+                    if (order.grandTotal != null && String(order.grandTotal).trim() !== '') {
+                        return normalizeStr(String(order.grandTotal).replace(/[^\d.-]/g, ''));
+                    }
+                    const fromHeader = getElementText('ph-total').replace(/[^\d.-]/g, '');
+                    return fromHeader || '0';
+                })()
+            });
+
+            // Keep storage in sync so later reads succeed
+            if (resolved.custName && resolved.custPhone) {
+                const payload = JSON.stringify(resolved);
+                localStorage.setItem('tailorOrderData', payload);
+                sessionStorage.setItem('tailorOrderData', payload);
+            }
+
+            return resolved;
+        }
+
+        /** Read measurements array used by index.html All Measurements table */
+        function loadMeasurementsStore() {
+            try {
+                const raw = localStorage.getItem('measurements');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.slice() : [];
+            } catch (e) {
+                console.error('Failed to parse measurements store', e);
+                return [];
+            }
+        }
+
+        /** Persist measurements array for index.html (same localStorage key as store.set('measurements')) */
+        function saveMeasurementsStore(list) {
+            if (!Array.isArray(list)) list = [];
+            localStorage.setItem('measurements', JSON.stringify(list));
+            localStorage.setItem('measurementsUpdatedAt', String(Date.now()));
+        }
+
+        /**
+         * Find index to update only when saving blueprint for the SAME order already created.
+         * Returns -1 for new customers so we append instead of overwriting old rows.
+         */
+        function findMeasurementUpdateIndex(list, serial) {
+            const sessionId = sessionStorage.getItem('blueprintRecordId');
+            if (!sessionId) return -1;
+
+            const idx = list.findIndex((m) => m.id === sessionId);
+            if (idx === -1) return -1;
+
+            // Same linked order + same serial → enrich existing row (blueprint details)
+            if (String(list[idx].serial) === String(serial)) {
+                return idx;
+            }
+
+            return -1;
+        }
+
+        /** Collect all measurement input values keyed by field name */
+        function collectBlueprintMeasurements() {
+            const measurements = {};
+            measurementFields.forEach((field) => {
+                const id = field.toLowerCase().replace('-', '_');
+                const input = document.getElementById(`input-${id}`);
+                measurements[field] = input ? String(input.value).trim() : '';
+            });
+            return measurements;
+        }
+
+        /** Collect draggable label positions (percent-based) for blueprint restore */
+        function collectLabelPositions() {
+            const labelPositions = {};
+            measurementFields.forEach((field) => {
+                const id = field.toLowerCase().replace('-', '_');
+                const label = document.getElementById(`label-${id}`);
+                if (label) {
+                    labelPositions[field] = {
+                        xp: label.dataset.xp || '0',
+                        yp: label.dataset.yp || '0'
+                    };
+                }
+            });
+            return labelPositions;
+        }
+
+        /** Lightweight user feedback before print dialog */
+        function showBlueprintToast(message, isError) {
+            const toast = document.getElementById('blueprint-toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.className = 'no-print fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl font-semibold text-sm shadow-lg ' +
+                (isError ? 'bg-red-600 text-white' : 'bg-deepPurple text-gold border border-gold');
+            toast.classList.remove('hidden');
+            clearTimeout(showBlueprintToast._timer);
+            showBlueprintToast._timer = setTimeout(() => toast.classList.add('hidden'), isError ? 3500 : 2200);
+        }
+
+        /**
+         * Save blueprint + customer data into index.html measurements store.
+         * Updates an existing row when the same serial (or session record id) is found.
+         */
+        function saveBlueprintToAllMeasurements() {
+            // Use resolved data (storage + header DOM) — not storage alone
+            const order = resolveCustomerOrderData();
+            const custName = order.custName;
+            const custPhone = order.custPhone;
+
+            if (!custName || !custPhone) {
+                showBlueprintToast('Customer name and mobile number are required.', true);
+                return false;
+            }
+
+            if (!activeStyle) {
+                showBlueprintToast('Please select a garment style before saving.', true);
+                return false;
+            }
+
+            const measurements = collectBlueprintMeasurements();
+            const labelPositions = collectLabelPositions();
+            const notesEl = document.getElementById('blueprint-notes');
+            const notes = notesEl ? notesEl.value.trim() : '';
+            const grandTotal = parseFloat(String(order.grandTotal || '0').replace(/[^\d.-]/g, '')) || 0;
+            const serial = order.serialNo || ('ORD-' + Date.now());
+
+            const list = loadMeasurementsStore();
+            // Only update when blueprint belongs to the same order; otherwise append (keep all past orders)
+            const existingIdx = findMeasurementUpdateIndex(list, serial);
+
+            const now = new Date().toISOString();
+            const record = {
+                serial: serial,
+                name: custName,
+                mobile: custPhone,
+                booking: order.bookingDate || '',
+                delivery: order.deliveryDate || '',
+                date: order.bookingDate || now,
+                design: activeStyle.name + ' Blueprint',
+                fabric: order.clothName || '',
+                totalPieces: order.totalPieces || '1',
+                total: String(grandTotal),
+                price: grandTotal,
+                advance: '0',
+                due: String(grandTotal),
+                note: notes,
+                measurements: measurements,
+                blueprint: {
+                    styleId: activeStyle.id,
+                    styleName: activeStyle.name,
+                    styleFront: activeStyle.front,
+                    styleBack: activeStyle.back,
+                    labelPositions: labelPositions,
+                    tailorOrder: order
+                },
+                status: 'Pending',
+                source: 'sideria-blueprint',
+                updatedAt: now
+            };
+
+            if (existingIdx > -1) {
+                const existing = list[existingIdx];
+                record.id = existing.id;
+                record.createdAt = existing.createdAt || now;
+                record.status = existing.status || 'Pending';
+                record.printCount = (existing.printCount || 0) + 1;
+                record.editCount = (existing.editCount || 0) + 1;
+                list[existingIdx] = Object.assign({}, existing, record);
+                sessionStorage.setItem('blueprintRecordId', record.id);
+                showBlueprintToast('Measurement updated in All Measurements.');
+            } else {
+                record.id = generateBlueprintId();
+                record.createdAt = now;
+                record.printCount = 1;
+                record.editCount = 0;
+                list.push(record);
+                sessionStorage.setItem('blueprintRecordId', record.id);
+                showBlueprintToast('Saved to All Measurements.');
+            }
+
+            saveMeasurementsStore(list);
+            return true;
+        }
+
+        /** Existing print-only action */
+        function printBlueprint() {
+            window.print();
+        }
+
+        /** Save to ERP store, then open the browser print dialog */
+        function saveAndPrint() {
+            if (!saveBlueprintToAllMeasurements()) return;
+            setTimeout(() => window.print(), 150);
+        }
+
+        /** After Save & Print from Sideria modal (?autoprint=1), save blueprint then print */
+        function maybeAutoSaveAndPrint() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('autoprint') !== '1') return;
+
+            setTimeout(() => {
+                if (!activeStyle) {
+                    showBlueprintToast('Select a garment style, then click Save & Print again.', true);
+                    return;
+                }
+                saveAndPrint();
+            }, 450);
+        }
+
+        // Run
+        document.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+
+</html>
